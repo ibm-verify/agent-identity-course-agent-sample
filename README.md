@@ -11,7 +11,7 @@ The example is a course assistant. A user signs in and asks natural-language que
 ```text
 Show me the available courses.
 Enroll me in Advanced Security Operations.
-Show my enrolled courses.
+Show my enrolled courses..
 ```
 
 The AI model selects the tool and requested operation, but that selection does not grant the agent authority to perform it. Before a protected course operation is executed, the application uses the user's subject token, obtains an actor token representing the agent, constructs the authorization details describing the requested operation, and requests a delegated access token from IBM Verify through OAuth 2.0 Token Exchange.
