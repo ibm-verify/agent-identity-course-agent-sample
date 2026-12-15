@@ -8,7 +8,14 @@ import os
 from dataclasses import dataclass
 from dotenv import load_dotenv
 
-load_dotenv()
+deployment = os.getenv("IAI_DEPLOYMENT", "saas")
+if deployment == "saas":
+    load_dotenv()
+elif deployment == "standalone":
+    from standalone.environment import load_environment
+    load_environment()
+else:
+    raise RuntimeError("IAI_DEPLOYMENT must be saas or standalone")
 
 
 @dataclass(frozen=True)

@@ -1,5 +1,10 @@
 # Onboard & Secure a Conversational AI Agent with Direct Tool Integration
 
+## Choose your deployment
+
+- **IBM Agent Identity SaaS (default):** continue with this README and the existing `.env` configuration.
+- **IBM Agent Identity standalone:** follow the [standalone setup guide](standalone/README.md) and use `.env.standalone.local` with `IAI_DEPLOYMENT=standalone`. The same Course Agent application is used; `STS_CLIENT_ID` and `STS_CLIENT_SECRET` variable identify the IAI Agent Task OAuth client, not a separate service. Do not edit the SaaS `.env` for standalone.
+
 | ⚠️ General availability ⚠️ |
 | :--- |
 | This demonstration uses generally available IBM Verify Agent Identity capabilities. Availability may vary by data center and tenant rollout. Confirm that the required capabilities are enabled in your tenant before starting |
@@ -11,7 +16,7 @@ The example is a course assistant. A user signs in and asks natural-language que
 ```text
 Show me the available courses.
 Enroll me in Advanced Security Operations.
-Show my enrolled courses..
+Show my enrolled courses.
 ```
 
 The AI model selects the tool and requested operation, but that selection does not grant the agent authority to perform it. Before a protected course operation is executed, the application uses the user's subject token, obtains an actor token representing the agent, constructs the authorization details describing the requested operation, and requests a delegated access token from IBM Verify through OAuth 2.0 Token Exchange.
