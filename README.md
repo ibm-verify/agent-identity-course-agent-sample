@@ -1,5 +1,10 @@
 # Onboard & Secure a Conversational AI Agent with Direct Tool Integration
 
+## Choose your deployment
+
+- **IBM Agent Identity SaaS (default):** continue with this README and the existing `.env` configuration.
+- **IBM Agent Identity standalone:** follow the [standalone setup guide](standalone/README.md) and use `.env.standalone.local` with `IAI_DEPLOYMENT=standalone`. The same Course Agent application is used; `STS_CLIENT_ID` and `STS_CLIENT_SECRET` variable identify the IAI Agent Task OAuth client, not a separate service. Do not edit the SaaS `.env` for standalone.
+
 | ⚠️ General availability ⚠️ |
 | :--- |
 | This demonstration uses generally available IBM Verify Agent Identity capabilities. Availability may vary by data center and tenant rollout. Confirm that the required capabilities are enabled in your tenant before starting |

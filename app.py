@@ -13,15 +13,18 @@ from fastapi.responses import HTMLResponse, RedirectResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 
-from config import settings
+from config import settings, deployment
 from token_utils import decode_unverified, verify_id_token
 from rar_builder import build_agent_authorization_details
-from verify_oauth import (
-    build_login_url,
-    exchange_auth_code,
-    get_actor_token,
-    token_exchange,
-)
+if deployment == "standalone":
+    from standalone.oauth import (
+        build_login_url, exchange_auth_code, get_actor_token, token_exchange,
+        validate_human_session, call_verified_course_api, canonical_username,
+    )
+else:
+    from verify_oauth import (
+        build_login_url, exchange_auth_code, get_actor_token, token_exchange,
+    )
 from course_api import call_course_api
 from llm_agent import decide_action
 from verify_directory import find_verify_user
@@ -168,6 +171,9 @@ async def callback(
             id_token,
             expected_nonce=expected_nonce,
         )
+
+        if deployment == "standalone":
+            await validate_human_session(tokens["access_token"], id_claims)
 
         # Keep only the access token in the browser-backed Starlette session.
         # Do NOT store the complete OAuth token response here because a JWT-formatted
@@ -343,6 +349,9 @@ async def chat(request: Request, message: str = Form(...)):
         or id_claims.get("sub")
         or "unknown-user"
     )
+
+    if deployment == "standalone":
+        logged_in_subject = canonical_username(id_claims.get("sub"), logged_in_subject)
 
     # ------------------------------------------------------------------
     # Stage 1: Intent classification
@@ -567,12 +576,18 @@ async def chat(request: Request, message: str = Form(...)):
 
         delegated_token = exchanged_tokens["access_token"]
 
-        api_result = call_course_api(
-            delegated_token=delegated_token,
-            action=action,
-            requested_subject=target_subject,
-            logged_in_subject=logged_in_subject,
-        )
+        if deployment == "standalone":
+            api_result = await call_verified_course_api(
+                delegated_token, action, target_subject, logged_in_subject,
+                id_claims, authorization_details,
+            )
+        else:
+            api_result = call_course_api(
+                delegated_token=delegated_token,
+                action=action,
+                requested_subject=target_subject,
+                logged_in_subject=logged_in_subject,
+            )
 
         last_result = {
             "status": (

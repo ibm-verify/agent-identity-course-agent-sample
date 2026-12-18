@@ -1,0 +1,16 @@
+digraph UC1 {
+  graph [rankdir=LR, bgcolor="white", pad=.25, nodesep=.75, ranksep=.85, splines=polyline, fontname="Helvetica", dpi=165, label="UC1 | Direct tool integration with IBM Agent Identity standalone", labelloc=t, labeljust=l, fontsize=20];
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, margin=".24,.18", color="#9DADC3", fillcolor="#F4F7FB", fontcolor="#14243B", penwidth=1.2];
+  edge [fontname="Helvetica", fontsize=10, color="#475C76", fontcolor="#30445F", arrowsize=.7, penwidth=1.3];
+  human [label="Human user\nSign in + request courses"];
+  app [label="Course Agent application\nlocalhost:8000\n\nIntent classification\nRAR construction", fillcolor="#EAF0F8"];
+  verify [label="IBM Verify SaaS\n\nHuman OAuth application\nAuthorization Code + PKCE\n\nUser directory (SCIM)", color="#77A69C", fillcolor="#EAF6F3"];
+  iai [label="IBM Agent Identity standalone\n\nAgent registry + owner validation\nIdentity client → actor JWT\nTask client → token exchange\nADT + JavaScript policies", color="#7299CF", fillcolor="#EAF2FE"];
+  api [label="Course API\nWithin Course Agent application\n\nVerify delegated authorization\nEnforce self-service policy", color="#638C79", fillcolor="#ECF6F0"];
+  {rank=same; verify;iai;api;}
+  human -> app;
+  app -> verify [label="1  Human login / subject JWT\nNamed-user SCIM lookup", dir=both, color="#487C70", fontcolor="#35665A"];
+  app -> iai [label="2  Client credentials / actor JWT\n3  Subject + actor + RAR / delegated JWT", dir=both, color="#3569A9", fontcolor="#285487"];
+  app -> api [label="4  Verified token + course operation", color="#46775D", fontcolor="#305C46"];
+  iai -> verify [label="Owner + subject lookup\nJWKS trust", style=dashed, constraint=false, color="#487C70"];
+}
